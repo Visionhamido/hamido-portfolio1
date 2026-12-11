@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mohammad Ammar Hajij | عمارة وتصميم</title>
+<meta name="description" content="معماري ومدرّب كورسات أونلاين في Revit و Massing و Lumion و AI، مع بورتفوليو ومشاريع بلندر.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07080b;
+    --ink: #e5e7eb;
+    --ink-2: #9ca3af;
+    --ink-3: #4b5563;
+    --blue: #3b82f6;
+    --blue-2: #60a5fa;
+    --blue-3: #1d4ed8;
+    --steel: #94a3b8;
+    --line: rgba(255, 255, 255, .12);
+    --glass-top: rgba(255, 255, 255, .10);
+    --glass-bot: rgba(255, 255, 255, .025);
+    --wa: #25d366;
+    --radius: 24px;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Tajawal", "Inter", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      linear-gradient(160deg, #0a0c11 0%, #141a24 45%, #0b1729 100%) fixed,
+      var(--bg);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  img, video { display: block; max-width: 100%; }
+  a { color: inherit; }
+  h1, h2, h3 { margin: 0; line-height: 1.15; }
+  p { margin: 0; color: var(--ink-2); line-height: 1.8; }
+  ::selection { background: var(--blue); color: #fff; }
+
+  /* ---------- animated background ---------- */
+  .bg-mesh {
+    position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(40% 40% at 18% 22%, rgba(59, 130, 246, .32), transparent 60%),
+      radial-gradient(35% 35% at 82% 30%, rgba(148, 163, 184, .22), transparent 60%),
+      radial-gradient(45% 45% at 50% 92%, rgba(30, 58, 138, .42), transparent 62%);
+    filter: blur(40px);
+    animation: drift 24s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    0%   { transform: translate3d(-3%, -2%, 0) scale(1); }
+    100% { transform: translate3d(3%, 3%, 0) scale(1.08) rotate(3deg); }
+  }
+  .grain {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .05;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  /* cursor glow + dot (only on mouse devices) */
+  .cursor-glow, .cursor-dot { display: none; }
+  .has-cursor .cursor-glow {
+    display: block; position: fixed; left: 0; top: 0; z-index: 1;
+    width: 640px; height: 640px; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(96, 165, 250, .32) 0%, rgba(59, 130, 246, .14) 30%, rgba(148, 163, 184, .06) 50%, transparent 70%);
+    mix-blend-mode: screen; will-change: transform;
+  }
+  .has-cursor .cursor-dot {
+    display: block; position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none;
+    width: 10px; height: 10px; border-radius: 50%; background: #fff;
+    mix-blend-mode: difference; transition: width .25s var(--ease), height .25s var(--ease);
+    will-change: transform;
+  }
+  .has-cursor .cursor-dot.big { width: 40px; height: 40px; }
+
+  /* ---------- glass ---------- */
+  .glass {
+    background: linear-gradient(135deg, var(--glass-top), var(--glass-bot));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .12);
+  }
+
+  /* ---------- nav ---------- */
+  .nav {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+    width: min(1100px, calc(100% - 28px)); z-index: 50;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 10px 12px 10px 18px; border-radius: 999px;
+    transition: background .4s, box-shadow .4s;
+  }
+  .nav.scrolled { background: rgba(10, 12, 17, .6); box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .8); }
+  .brand { font: 900 1.1rem "Inter", sans-serif; text-decoration: none; letter-spacing: .04em; }
+  .brand span { color: var(--blue-2); }
+  .nav-links { display: flex; gap: 6px; }
+  .nav-links a {
+    text-decoration: none; color: var(--ink-2); padding: 8px 14px; border-radius: 999px;
+    font-weight: 500; transition: color .3s, background .3s;
+  }
+  .nav-links a:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+  .nav-actions { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+    border: 1px solid var(--line); background: rgba(255, 255, 255, .06); color: #fff;
+    font-size: 1rem; transition: transform .3s var(--ease), background .3s;
+  }
+  .icon-btn:hover { transform: scale(1.08); background: rgba(255, 255, 255, .14); }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 14px 26px; border-radius: 999px; border: 1px solid transparent; cursor: pointer;
+    font: 700 1rem "Tajawal", sans-serif; color: #fff; text-decoration: none; white-space: nowrap;
+    transition: transform .35s var(--ease), box-shadow .35s, background .35s, border-color .35s;
+  }
+  .btn::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 45%; right: -60%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .35), transparent);
+    transform: skewX(-20deg); transition: right .7s var(--ease); pointer-events: none;
+  }
+  .btn:hover::after { right: 130%; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-small { padding: 9px 18px; font-size: .9rem; }
+  .btn-primary {
+    background: linear-gradient(120deg, #1d4ed8, #3b82f6 50%, #94a3b8);
+    box-shadow: 0 12px 34px -10px rgba(59, 130, 246, .7);
+  }
+  .btn-ghost { background: rgba(255, 255, 255, .06); border-color: var(--line); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .btn-ghost:hover { border-color: rgba(96, 165, 250, .6); }
+  .btn-wa { background: linear-gradient(120deg, #128c7e, #25d366); box-shadow: 0 12px 34px -12px rgba(37, 211, 102, .6); }
+  .btn-block { width: 100%; }
+  .magnetic { transition: transform .35s var(--ease), box-shadow .35s; }
+
+  /* ---------- reveal ---------- */
+  .reveal {
+    opacity: 0; transform: translateY(28px); filter: blur(6px);
+    transition: opacity .9s var(--ease), transform .9s var(--ease), filter .9s var(--ease);
+    transition-delay: var(--d, 0ms);
+  }
+  .reveal.in { opacity: 1; transform: none; filter: none; }
+
+  /* ---------- layout ---------- */
+  .section { position: relative; max-width: 1200px; margin: 0 auto; padding: 120px 20px 40px; scroll-margin-top: 80px; }
+  .sec-head { margin-bottom: 44px; max-width: 680px; }
+  .kicker {
+    display: inline-block; font: 700 .85rem "Inter", sans-serif; letter-spacing: .15em; color: var(--blue-2);
+    margin-bottom: 14px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid rgba(96, 165, 250, .3); background: rgba(59, 130, 246, .08);
+  }
+  .sec-head h2 { font-size: clamp(2rem, 4.5vw, 3.2rem); font-weight: 900; margin-bottom: 14px; }
+  .sec-head p { font-size: 1.08rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .gradient-text {
+    background: linear-gradient(90deg, #f3f4f6, #60a5fa, #cbd5e1, #60a5fa, #f3f4f6);
+    background-size: 220% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shine 7s linear infinite;
+  }
+  @keyframes shine { to { background-position: 220% center; } }
+
+  /* ---------- hero ---------- */
+  .hero { min-height: 100vh; display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 48px; padding-top: 140px; }
+  .eyebrow { font: 700 .9rem "Inter", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--steel); margin-bottom: 18px; }
+  .hero-title { font: 900 clamp(2.6rem, 6.5vw, 5.2rem) "Inter", "Tajawal", sans-serif; letter-spacing: -.02em; margin-bottom: 22px; }
+  .hero-sub { font-size: clamp(1.02rem, 1.6vw, 1.2rem); max-width: 560px; margin-bottom: 30px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 34px; }
+  .chip { padding: 8px 14px; border-radius: 999px; font-size: .9rem; color: var(--ink); border: 1px solid var(--line); background: rgba(255, 255, 255, .05); }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 14px; }
+  .hero-visual { perspective: 1200px; }
+  .frame { padding: 10px; }
+  .tilt {
+    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .5s var(--ease);
+    position: relative; overflow: hidden;
+  }
+  .tilt::before, .card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s;
+    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(96, 165, 250, .22), transparent 45%);
+    z-index: 2;
+  }
+  .tilt:hover::before, .card:hover::before { opacity: 1; }
+  .hero-visual video { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 18px; background: #000; }
+  .scroll-cue {
+    position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+    width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%;
+    border: 1px solid var(--line); text-decoration: none; color: var(--ink);
+    animation: bob 2.4s ease-in-out infinite;
+  }
+  @keyframes bob { 50% { transform: translate(-50%, 8px); } }
+
+  /* ---------- cards ---------- */
+  .card {
+    position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px;
+    padding: 30px; text-decoration: none; color: inherit;
+    transition: transform .5s var(--ease), border-color .4s, box-shadow .4s;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  }
+  .card:hover { border-color: rgba(96, 165, 250, .4); box-shadow: 0 40px 80px -30px rgba(29, 78, 216, .45), inset 0 1px 0 rgba(255,255,255,.15); }
+  .card > * { position: relative; z-index: 3; }
+  .card h3 { font-size: 1.45rem; font-weight: 800; color: #fff; }
+  .card .icon {
+    width: 54px; height: 54px; display: grid; place-items: center; border-radius: 16px; font-size: 1.5rem;
+    background: linear-gradient(135deg, rgba(59, 130, 246, .3), rgba(148, 163, 184, .08)); border: 1px solid rgba(96, 165, 250, .3);
+  }
+  .card .go { margin-top: auto; font-weight: 700; color: var(--blue-2); display: inline-flex; gap: 8px; align-items: center; }
+  .card-btn { font: inherit; text-align: right; cursor: pointer; width: 100%; color: inherit; }
+  .doc-card .go { color: var(--steel); }
+  .grid-1 { display: grid; grid-template-columns: 1fr; }
+  .pdf-embed { padding: 22px; }
+  .pdf-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .pdf-head .icon { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 16px; font-size: 1.5rem; background: linear-gradient(135deg, rgba(59,130,246,.3), rgba(148,163,184,.08)); border: 1px solid rgba(96,165,250,.3); }
+  .pdf-head h3 { font-size: 1.45rem; font-weight: 800; color: #fff; margin-bottom: 4px; }
+  .pdf-head p { font-size: .95rem; }
+  .go-link { margin-inline-start: auto; color: var(--blue-2); font-weight: 700; text-decoration: none; }
+  .go-link:hover { text-decoration: underline; }
+  .pdf-embed iframe { width: 100%; height: 82vh; min-height: 520px; border: 0; border-radius: 16px; background: #111827; display: block; }
+
+  .insta {
+    margin-top: 20px; padding: 22px 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    text-decoration: none; transition: border-color .4s, transform .4s var(--ease);
+  }
+  .insta:hover { border-color: rgba(244, 114, 182, .5); transform: translateY(-3px); }
+  .insta strong { font: 800 1.15rem "Inter", sans-serif; color: #fff; direction: ltr; }
+  .insta span.label { color: var(--ink-2); }
+
+  /* ---------- courses ---------- */
+  .notice {
+    padding: 20px 26px; margin-bottom: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; justify-content: space-between;
+    border-color: rgba(96, 165, 250, .35);
+  }
+  .notice p { color: var(--ink); font-weight: 500; font-size: 1.08rem; }
+  .pkg {
+    position: relative; display: grid; grid-template-columns: 1.3fr .7fr; gap: 34px; padding: 40px; margin-bottom: 20px;
+    border-color: rgba(96, 165, 250, .4);
+    background: linear-gradient(135deg, rgba(59, 130, 246, .18), rgba(255, 255, 255, .03) 60%), rgba(255, 255, 255, .03);
+  }
+  .tag {
+    display: inline-block; padding: 6px 12px; border-radius: 999px; font-size: .85rem; font-weight: 700;
+    background: rgba(59, 130, 246, .18); color: var(--blue-2); border: 1px solid rgba(96, 165, 250, .35); margin-bottom: 14px;
+  }
+  .tag.gold { background: rgba(250, 204, 21, .12); color: #fde68a; border-color: rgba(250, 204, 21, .3); }
+  .pkg h3 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); font-weight: 900; color: #fff; margin-bottom: 6px; }
+  .pkg .stack { font: 600 .95rem "Inter", sans-serif; color: var(--steel); margin-bottom: 22px; direction: ltr; text-align: right; }
+  .pkg ul { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 14px; }
+  .pkg li { padding-inline-start: 18px; border-inline-start: 2px solid rgba(96, 165, 250, .5); }
+  .pkg li b { color: #fff; font-weight: 700; }
+  .pkg li p { font-size: .98rem; }
+  .price-box {
+    align-self: start; padding: 26px; border-radius: 20px; text-align: center;
+    background: rgba(7, 10, 16, .45); border: 1px solid var(--line);
+  }
+  .price-box .old { color: var(--ink-3); text-decoration: line-through; font-size: 1.1rem; }
+  .price { font: 900 clamp(1.8rem, 3.2vw, 2.4rem) "Inter", "Tajawal", sans-serif; color: #fff; margin: 6px 0; }
+  .price small { font-size: .9rem; font-weight: 600; color: var(--ink-2); }
+  .price-box .note { font-size: .92rem; margin-bottom: 18px; }
+  .course { padding: 28px; }
+  .course h3 { font-size: 1.4rem; font-weight: 800; color: #fff; }
+  .course .stack { font: 600 .9rem "Inter", sans-serif; color: var(--steel); direction: ltr; text-align: right; }
+  .course .desc { font-size: .98rem; flex: 1; }
+  .course .price { font-size: 1.7rem; }
+  .course .price.sale { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .course .price.sale s { font-size: 1rem; color: var(--ink-3); font-weight: 600; }
+  .course .bonus {
+    padding: 12px 14px; border-radius: 14px; font-size: .95rem; color: #d1fae5;
+    background: rgba(37, 211, 102, .08); border: 1px dashed rgba(37, 211, 102, .4);
+  }
+  .blocks {
+    margin-top: 20px; padding: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: center;
+  }
+  .blocks h3 { font-size: 1.5rem; font-weight: 800; color: #fff; margin: 10px 0; }
+  .range-wrap { display: grid; gap: 14px; }
+  .range-value { font: 900 2.6rem "Inter", sans-serif; color: #fff; text-align: center; }
+  .range-value small { font-size: 1rem; color: var(--ink-2); font-weight: 600; }
+  input[type=range] { width: 100%; accent-color: var(--blue-2); cursor: pointer; }
+  .range-scale { display: flex; justify-content: space-between; color: var(--ink-3); font: 600 .9rem "Inter", sans-serif; direction: ltr; }
+
+  /* ---------- blender ---------- */
+  .featured { padding: 12px; margin-bottom: 20px; }
+  .featured video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 18px; background: #000; }
+  .featured-cap { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 10px 6px; flex-wrap: wrap; }
+  .featured-cap strong { color: #fff; font-size: 1.1rem; }
+  .vid-card { padding: 12px 12px 16px; }
+  .vid-card video { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 16px; background: #000; }
+  .vid-card .cap { padding: 12px 6px 0; color: #fff; font-weight: 700; }
+  .vid-card .cap span { color: var(--ink-2); font-weight: 500; font-size: .9rem; margin-inline-start: 8px; }
+
+  /* ---------- footer ---------- */
+  footer { max-width: 1200px; margin: 0 auto; padding: 80px 20px 50px; }
+  .foot {
+    padding: 34px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;
+  }
+  .foot h3 { font-size: 1.5rem; font-weight: 800; color: #fff; margin-bottom: 6px; }
+  .foot small { display: block; margin-top: 26px; color: var(--ink-3); width: 100%; text-align: center; }
+
+  /* ---------- pdf modal ---------- */
+  .modal {
+    position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px;
+    background: rgba(3, 5, 8, .7); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    animation: fade .3s var(--ease);
+  }
+  .modal[hidden] { display: none; }
+  @keyframes fade { from { opacity: 0; } }
+  .modal-box { width: min(1100px, 100%); height: min(88vh, 900px); padding: 14px; display: flex; flex-direction: column; gap: 12px; animation: pop .5s var(--ease); }
+  @keyframes pop { from { transform: translateY(20px) scale(.97); opacity: 0; } }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 8px; }
+  .modal-head h3 { font-size: 1.2rem; color: #fff; }
+  .modal-head div { display: flex; gap: 10px; align-items: center; }
+  .modal-head a { color: var(--blue-2); font-weight: 700; text-decoration: none; }
+  iframe { flex: 1; width: 100%; border: 0; border-radius: 16px; background: #111827; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 960px) {
+    .hero { grid-template-columns: 1fr; padding-top: 120px; min-height: auto; padding-bottom: 60px; }
+    .hero-visual { order: -1; }
+    .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+    .pkg, .blocks { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .nav-links { display: none; }
+    .grid-3, .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    .section { padding: 100px 16px 30px; }
+    .pkg, .blocks, .card, .foot { padding: 22px; }
+    .hero-cta .btn { flex: 1 1 100%; }
+    .scroll-cue { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    .reveal { opacity: 1; transform: none; filter: none; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-mesh" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor-glow" aria-hidden="true"></div>
+<div class="cursor-dot" aria-hidden="true"></div>
+
+<header class="nav glass" id="nav">
+  <a href="#home" class="brand">HAMIDO<span>.art</span></a>
+  <nav class="nav-links" aria-label="التنقل">
+    <a href="#home">الرئيسية</a>
+    <a href="#portfolio">البورتفوليو</a>
+    <a href="#courses">الكورسات</a>
+    <a href="#blender">بلندر</a>
+  </nav>
+  <div class="nav-actions">
+    <button class="icon-btn" id="soundToggle" type="button" aria-pressed="true" aria-label="تشغيل أو إيقاف الأصوات">🔊</button>
+    <a class="btn btn-wa btn-small" data-msg="مرحباً، بدي استفسر عن الكورسات" href="https://wa.me/963932400264" target="_blank" rel="noopener">واتساب</a>
+  </div>
+</header>
+
+<!-- ============ HOME ============ -->
+<section id="home" class="section hero">
+  <div>
+    <p class="eyebrow reveal">Architecture · Visualization · AI</p>
+    <h1 class="hero-title reveal"><span class="gradient-text">Mohammad<br>Ammar Hajij</span></h1>
+    <p class="hero-sub reveal">معماري، خريج كلية العمارة – جامعة دمشق (2026)، متخصص بالتصوير المعماري والـ BIM والذكاء الاصطناعي في التصميم. ومدرّب كورسات أونلاين.</p>
+    <div class="chips reveal">
+      <span class="chip">Revit</span><span class="chip">Massing</span><span class="chip">Lumion</span><span class="chip">Blender</span><span class="chip">AI for Architecture</span>
+    </div>
+    <div class="hero-cta reveal">
+      <a class="btn btn-primary magnetic" href="#portfolio">شوف البورتفوليو</a>
+      <a class="btn btn-ghost magnetic" href="#courses">الكورسات</a>
+    </div>
+  </div>
+  <div class="hero-visual reveal">
+    <figure class="glass frame tilt" style="margin:0">
+      <video autoplay muted loop playsinline preload="auto" poster="assets/posters/blender-featured.jpg" src="assets/videos/blender-featured.mp4" aria-label="أحدث مشروع بلندر"></video>
+    </figure>
+  </div>
+  <a class="scroll-cue" href="#portfolio" aria-label="انزل للبورتفوليو">↓</a>
+</section>
+
+<!-- ============ PORTFOLIO ============ -->
+<section id="portfolio" class="section">
+  <header class="sec-head reveal">
+    <span class="kicker">01 · PORTFOLIO</span>
+    <h2>البورتفوليو</h2>
+    <p>مشاريعي وأعمالي. افتح الدرايف مباشرة، أو تصفح ملفات البورتفوليو والسيرة الذاتية من داخل الموقع.</p>
+  </header>
+
+  <div class="grid-3 reveal">
+    <a class="glass card tilt-card" href="https://drive.google.com/drive/folders/16p_klOgc5e2Crwtw13XWzlze0HeafzVB" target="_blank" rel="noopener">
+      <span class="icon">🗂️</span>
+      <h3>مشاريع</h3>
+      <p>مجموعة مشاريعي المعمارية بشكل عام.</p>
+      <span class="go">افتح الدرايف ↗</span>
+    </a>
+    <a class="glass card tilt-card" href="https://drive.google.com/drive/folders/1xrewur3_IiKA8UrtvGtsL2-SvuYlISWr" target="_blank" rel="noopener">
+      <span class="icon">🎓</span>
+      <h3>مشروع التخرج</h3>
+      <p>مشروع تخرجي من كلية العمارة – جامعة دمشق، 2026.</p>
+      <span class="go">افتح الدرايف ↗</span>
+    </a>
+    <a class="glass card tilt-card" href="https://drive.google.com/drive/folders/141YXExLuoxsgGq-EcJKmo4Lcf7q7lorn" target="_blank" rel="noopener">
+      <span class="icon">✨</span>
+      <h3>أعمال إضافية</h3>
+      <p>تجارب ومشاريع جانبية خارج المنهج الدراسي.</p>
+      <span class="go">افتح الدرايف ↗</span>
+    </a>
+  </div>
+
+  <div class="glass pdf-embed reveal" style="margin-top:20px">
+    <div class="pdf-head">
+      <span class="icon">📄</span>
+      <div><h3>البورتفوليو</h3><p>تصفح الملف كامل مباشرة من هون.</p></div>
+      <a class="go-link" href="assets/docs/portfolio.pdf" target="_blank" rel="noopener">فتح بتبويب جديد ↗</a>
+    </div>
+    <iframe src="assets/docs/portfolio.pdf#view=FitH" title="البورتفوليو PDF" loading="lazy"></iframe>
+  </div>
+
+  <div class="grid-1 reveal" style="margin-top:20px">
+    <button class="glass card tilt-card doc-card card-btn" type="button" data-pdf="assets/docs/cv.pdf" data-title="السيرة الذاتية (CV)">
+      <span class="icon">📑</span>
+      <h3>السيرة الذاتية (CV)</h3>
+      <p>الخبرات والمهارات والمسابقات والمشاركات.</p>
+      <span class="go">اقرأ السيرة الذاتية ←</span>
+    </button>
+  </div>
+
+  <a class="glass insta reveal" href="https://www.instagram.com/hamido.art" target="_blank" rel="noopener">
+    <span class="label">تابعني على انستغرام</span>
+    <strong>@hamido.art</strong>
+  </a>
+</section>
+
+<!-- ============ COURSES ============ -->
+<section id="courses" class="section">
+  <header class="sec-head reveal">
+    <span class="kicker">02 · COURSES</span>
+    <h2>كورسات العمارة والتصميم أونلاين</h2>
+    <p>🔥 عروض الكورسات. سجّل أو استفسر مباشرة عن طريق واتساب.</p>
+  </header>
+
+  <div class="glass notice reveal">
+    <p>🎁 كل من يسجّل بالكورسات بيحصل على مكتبة بلوكات ريفت قوية كتير!</p>
+    <a class="btn btn-wa btn-small" data-msg="مرحباً، بدي أسجّل بالكورسات" href="https://wa.me/963932400264" target="_blank" rel="noopener">سجّل عن طريق واتساب</a>
+  </div>
+
+  <!-- Full package -->
+  <article class="glass pkg tilt-card reveal">
+    <div>
+      <span class="tag">الأفضل قيمة</span>
+      <h3>الباقة الشاملة</h3>
+      <div class="stack">Revit + Massing + Lumion + AI</div>
+      <ul>
+        <li><b>Revit:</b> <p>احتراف الريفيت المعماري من الصفر إلى المتقدم، مع قسم تنفيذي مبسّط وقسم مميز لتصميم الـ Families وتوظيفها بالمشاريع.</p></li>
+        <li><b>Massing:</b> <p>تعلّم الـ Massing المعماري، وكيفية التفكير بالكتل وتطوير أشكال وأفكار معمارية متنوعة، مو بس تطبيق أشكال جاهزة.</p></li>
+        <li><b>Lumion:</b> <p>من الصفر للاحتراف: الـ Materials والإضاءة والـ 3D Objects، وصولاً للـ Effects وإعدادات الرندر والإخراج المعماري الاحترافي.</p></li>
+        <li><b>AI for Architecture:</b> <p>توظيف الذكاء الاصطناعي بالتصميم المعماري وتحليل المواقع والأفكار وتطوير المشاريع.</p></li>
+      </ul>
+      <p class="bonus-line" style="color:#d1fae5">🎁 كورس الـ AI مجاناً ضمن الباقة الشاملة!</p>
+    </div>
+    <div class="price-box">
+      <div class="old">1,200,000 ليرة</div>
+      <div class="price">1,000,000 <small>ليرة</small></div>
+      <p class="note">بعد حسم التسجيل المباشر</p>
+      <a class="btn btn-wa btn-block magnetic" data-msg="مرحباً، بدي أسجّل بالباقة الشاملة" href="https://wa.me/963932400264" target="_blank" rel="noopener">سجّل بالباقة الشاملة</a>
+    </div>
+  </article>
+
+  <div class="grid-2" style="margin-top:20px">
+    <article class="glass course card reveal">
+      <span class="tag">كورس منفرد</span>
+      <h3>كورس الريفيت أونلاين (Revit)</h3>
+      <div class="stack">Autodesk Revit · BIM</div>
+      <p class="desc">احتراف الريفيت المعماري من الصفر إلى المتقدم، مع قسم تنفيذي مبسّط وقسم مميز للـ Families وكيفية إنشائها وتوظيفها بالمشاريع.</p>
+      <div class="price">550,000 <small>ليرة</small></div>
+      <div class="bonus">🎁 سجّل فيه واحصل على كورس الـ AI مجاناً!</div>
+      <a class="btn btn-wa btn-block" data-msg="مرحباً، بدي أسجّل بكورس الريفيت أونلاين" href="https://wa.me/963932400264" target="_blank" rel="noopener">سجّل بكورس الريفيت</a>
+    </article>
+
+    <article class="glass course card reveal">
+      <span class="tag">كورس منفرد</span>
+      <h3>كورس الماسنغ أونلاين (Massing)</h3>
+      <div class="stack">Massing · Architectural Forms</div>
+      <p class="desc">تعلّم الـ Massing المعماري من الصفر، وكيفية التفكير بالكتل المعمارية وتطوير أشكال وأفكار متنوعة، وفهم طريقة العمل بالـ Massing لتقدر تصمم أشكال من ابتكارك، مو بس تطبّق الأشكال اللي تعلمتها بالكورس.</p>
+      <div class="price">300,000 <small>ليرة</small></div>
+      <a class="btn btn-wa btn-block" data-msg="مرحباً، بدي أسجّل بكورس الماسنغ أونلاين" href="https://wa.me/963932400264" target="_blank" rel="noopener">سجّل بكورس الماسنغ</a>
+    </article>
+
+    <article class="glass course card reveal">
+      <span class="tag gold">عرض خاص</span>
+      <h3>عرض الريفيت + الماسنغ</h3>
+      <div class="stack">Revit + Massing</div>
+      <p class="desc">الاثنين معاً بسعر أفضل. بالإضافة إلى كورس الـ AI مجاناً.</p>
+      <div class="price sale"><s>800,000</s> 700,000 <small>ليرة فقط</small></div>
+      <div class="bonus">🎁 بالإضافة إلى كورس الـ AI مجاناً!</div>
+      <a class="btn btn-wa btn-block" data-msg="مرحباً، بدي أسجّل بعرض الريفيت + الماسنغ" href="https://wa.me/963932400264" target="_blank" rel="noopener">سجّل بالعرض</a>
+    </article>
+
+    <article class="glass course card reveal">
+      <span class="tag">كورس منفرد</span>
+      <h3>كورس اللوميون أونلاين (Lumion)</h3>
+      <div class="stack">Lumion · Rendering · Animation</div>
+      <p class="desc">تعلّم اللوميون من الصفر للاحتراف بكل جوانبه: الخامات والـ Materials والـ UV والـ Displacement، والإضاءة والـ 3D Objects والـ Effects، وصولاً لإعدادات الرندر والإخراج الواقعي والسينمائي.</p>
+      <div class="price">550,000 <small>ليرة</small></div>
+      <div class="bonus">🎁 سجّل فيه واحصل على كورس الـ AI مجاناً!</div>
+      <a class="btn btn-wa btn-block" data-msg="مرحباً، بدي أسجّل بكورس اللوميون أونلاين" href="https://wa.me/963932400264" target="_blank" rel="noopener">سجّل بكورس اللوميون</a>
+    </article>
+  </div>
+
+  <!-- Revit blocks: pay what you want -->
+  <article class="glass blocks reveal">
+    <div>
+      <span class="tag">منتج إضافي</span>
+      <h3>مكتبة بلوكات الريفت</h3>
+      <p>مكتبة بلوكات ريفت لحالها، ادفع القيمة اللي بدك إياها ضمن المجال المحدد.</p>
+    </div>
+    <div class="range-wrap">
+      <div class="range-value"><span id="blocksOut">$4</span> <small>USD</small></div>
+      <input id="blocksRange" type="range" min="3" max="5" step="0.5" value="4" aria-label="السعر بالدولار">
+      <div class="range-scale"><span>$3</span><span>$5</span></div>
+      <a id="blocksBtn" class="btn btn-wa btn-block" href="https://wa.me/963932400264" target="_blank" rel="noopener">اطلب مكتبة البلوكات</a>
+    </div>
+  </article>
+</section>
+
+<!-- ============ BLENDER ============ -->
+<section id="blender" class="section">
+  <header class="sec-head reveal">
+    <span class="kicker">03 · BLENDER</span>
+    <h2>مشاريع <span class="gradient-text">بلندر</span></h2>
+    <p>مقاطع وأنيميشن من أعمالي على Blender.</p>
+  </header>
+
+  <figure class="glass featured reveal" style="margin:0">
+    <video controls playsinline preload="metadata" src="assets/videos/blender-featured.mp4" poster="assets/posters/blender-featured.jpg" aria-label="أحدث مشروع بلندر"></video>
+    <figcaption class="featured-cap">
+      <strong>أحدث مشروع بلندر</strong>
+      <span class="label" style="color:var(--ink-2)">Blender</span>
+    </figcaption>
+  </figure>
+
+  <div class="grid-4">
+    <div class="glass vid-card reveal">
+      <video class="vid" muted loop playsinline preload="metadata" src="assets/videos/blender-01.mp4" poster="assets/posters/blender-01.jpg"></video>
+      <div class="cap">مشروع 01 <span>Blender</span></div>
+    </div>
+    <div class="glass vid-card reveal">
+      <video class="vid" muted loop playsinline preload="metadata" src="assets/videos/blender-02.mp4" poster="assets/posters/blender-02.jpg"></video>
+      <div class="cap">مشروع 02 <span>Blender</span></div>
+    </div>
+    <div class="glass vid-card reveal">
+      <video class="vid" muted loop playsinline preload="metadata" src="assets/videos/blender-03.mp4" poster="assets/posters/blender-03.jpg"></video>
+      <div class="cap">مشروع 03 <span>Blender</span></div>
+    </div>
+    <div class="glass vid-card reveal">
+      <video class="vid" muted loop playsinline preload="metadata" src="assets/videos/blender-04.mp4" poster="assets/posters/blender-04.jpg"></video>
+      <div class="cap">مشروع 04 <span>Blender</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="glass foot reveal">
+    <div>
+      <h3>للتسجيل والاستفسار</h3>
+      <p>تواصل معي مباشرة عن طريق واتساب: 0932400264</p>
+    </div>
+    <a class="btn btn-wa magnetic" data-msg="مرحباً، بدي استفسر عن الكورسات" href="https://wa.me/963932400264" target="_blank" rel="noopener">واتساب</a>
+    <small>© <span id="year"></span> Mohammad Ammar Hajij</small>
+  </div>
+</footer>
+
+<!-- ============ PDF VIEWER ============ -->
+<div class="modal" id="pdfModal" hidden role="dialog" aria-modal="true" aria-labelledby="pdfTitle">
+  <div class="glass modal-box">
+    <div class="modal-head">
+      <h3 id="pdfTitle"></h3>
+      <div>
+        <a id="pdfOpen" href="#" target="_blank" rel="noopener">فتح في تبويب جديد</a>
+        <button class="icon-btn" id="pdfClose" type="button" aria-label="إغلاق">✕</button>
+      </div>
+    </div>
+    <iframe id="pdfFrame" title="عارض الملف" src="about:blank"></iframe>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const WA = 'https://wa.me/963932400264';
+
+  /* WhatsApp links with prefilled messages */
+  $$('a[data-msg]').forEach(a => { a.href = WA + '?text=' + encodeURIComponent(a.dataset.msg); });
+
+  /* Revit blocks slider ($3 to $5) */
+  const range = $('#blocksRange'), out = $('#blocksOut'), blocksBtn = $('#blocksBtn');
+  const syncBlocks = () => {
+    const v = String(+range.value);
+    out.textContent = '$' + v;
+    blocksBtn.href = WA + '?text=' + encodeURIComponent('مرحباً، بدي أشتري مكتبة بلوكات الريفت بمبلغ $' + v);
+  };
+  range.addEventListener('input', syncBlocks);
+  syncBlocks();
+
+  /* Sound effects (synthesized, no files needed) */
+  let ctx = null, soundOn = true;
+  try { soundOn = localStorage.getItem('sfx') !== 'off'; } catch (_) {}
+  const unlock = () => {
+    if (!soundOn) return null;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    } catch (_) { return null; }
+  };
+  const tone = ({ freq = 800, freqEnd = 400, dur = 0.08, vol = 0.08, type = 'sine' }) => {
+    const c = unlock();
+    if (!c) return;
+    const t = c.currentTime;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    o.frequency.exponentialRampToValueAtTime(freqEnd, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  };
+  const playClick = () => tone({ freq: 1150, freqEnd: 360, dur: 0.09, vol: 0.10, type: 'triangle' });
+  const playHover = () => { if (ctx && soundOn) tone({ freq: 1700, freqEnd: 1500, dur: 0.035, vol: 0.02 }); };
+
+  const sfxBtn = $('#soundToggle');
+  const paintSfx = () => { sfxBtn.textContent = soundOn ? '🔊' : '🔇'; sfxBtn.setAttribute('aria-pressed', String(soundOn)); };
+  paintSfx();
+  sfxBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    try { localStorage.setItem('sfx', soundOn ? 'on' : 'off'); } catch (_) {}
+    paintSfx();
+  });
+  document.addEventListener('pointerdown', () => { if (soundOn) unlock(); }, { passive: true });
+  document.addEventListener('click', e => { if (e.target.closest('a, button')) playClick(); });
+
+  let lastHover = 0, hoverEl = null;
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse') return;
+    const el = e.target.closest('a, button');
+    if (el) {
+      if (finePointer && !reduce) {
+        const dot = $('.cursor-dot');
+        dot.classList.toggle('big', true);
+      }
+      if (el === hoverEl) return;
+      hoverEl = el;
+      const now = performance.now();
+      if (now - lastHover > 90) { lastHover = now; playHover(); }
+    }
+  });
+  document.addEventListener('pointerout', e => {
+    if (e.target.closest('a, button') && finePointer) $('.cursor-dot').classList.remove('big');
+    hoverEl = null;
+  });
+
+  /* Nav background on scroll */
+  const nav = $('#nav');
+  const onScroll = () => nav.classList.toggle('scrolled', scrollY > 30);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* Reveal on scroll */
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  }, { threshold: 0.12 });
+  $$('.reveal').forEach((el, i) => {
+    el.style.setProperty('--d', ((i % 4) * 90) + 'ms');
+    io.observe(el);
+  });
+
+  /* Blender grid videos play only while on screen */
+  const vio = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      const v = en.target;
+      if (en.isIntersecting) v.play().catch(() => {}); else v.pause();
+    });
+  }, { threshold: 0.35 });
+  $$('video.vid').forEach(v => vio.observe(v));
+
+  /* Cursor glow + dot */
+  if (!reduce) {
+    addEventListener('pointermove', e => { if (e.pointerType === 'mouse') document.body.classList.add('has-cursor'); }, { once: true, passive: true });
+    const glow = $('.cursor-glow'), dot = $('.cursor-dot');
+    let tx = innerWidth / 2, ty = innerHeight / 2, gx = tx, gy = ty;
+    addEventListener('pointermove', e => {
+      tx = e.clientX; ty = e.clientY;
+      dot.style.transform = `translate3d(${tx}px, ${ty}px, 0) translate(-50%, -50%)`;
+    }, { passive: true });
+    const loop = () => {
+      gx += (tx - gx) * 0.12;
+      gy += (ty - gy) * 0.12;
+      glow.style.transform = `translate3d(${gx}px, ${gy}px, 0) translate(-50%, -50%)`;
+      requestAnimationFrame(loop);
+    };
+    loop();
+  }
+
+  /* Mouse-tracked tilt + spotlight on glass cards */
+  $$('.tilt, .tilt-card').forEach(el => {
+    el.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' || reduce) return;
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      const max = el.classList.contains('tilt') ? 7 : 5;
+      el.style.setProperty('--mx', (x * 100) + '%');
+      el.style.setProperty('--my', (y * 100) + '%');
+      el.style.setProperty('--ry', ((x - 0.5) * max * 2) + 'deg');
+      el.style.setProperty('--rx', ((0.5 - y) * max * 2) + 'deg');
+    });
+    el.addEventListener('pointerleave', () => {
+      el.style.setProperty('--rx', '0deg');
+      el.style.setProperty('--ry', '0deg');
+    });
+  });
+
+  /* Magnetic buttons */
+  $$('.magnetic').forEach(b => {
+    b.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' || reduce) return;
+      const r = b.getBoundingClientRect();
+      const x = (e.clientX - r.left - r.width / 2) * 0.25;
+      const y = (e.clientY - r.top - r.height / 2) * 0.35;
+      b.style.transform = `translate(${x}px, ${y}px)`;
+    });
+    b.addEventListener('pointerleave', () => { b.style.transform = ''; });
+  });
+
+  /* PDF viewer inside the site */
+  const modal = $('#pdfModal'), frame = $('#pdfFrame');
+  const mTitle = $('#pdfTitle'), mOpen = $('#pdfOpen');
+  let lastFocus = null;
+  const openPdf = (src, title) => {
+    lastFocus = document.activeElement;
+    frame.src = src;
+    mTitle.textContent = title;
+    mOpen.href = src;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    $('#pdfClose').focus();
+  };
+  const closePdf = () => {
+    modal.hidden = true;
+    frame.src = 'about:blank';
+    document.body.style.overflow = '';
+    if (lastFocus) lastFocus.focus();
+  };
+  $$('[data-pdf]').forEach(b => b.addEventListener('click', () => openPdf(b.dataset.pdf, b.dataset.title)));
+  $('#pdfClose').addEventListener('click', closePdf);
+  modal.addEventListener('click', e => { if (e.target === modal) closePdf(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closePdf(); });
+
+  $('#year').textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>
