@@ -518,9 +518,9 @@
       <p>مكتبة بلوكات ريفت لحالها، ادفع القيمة اللي بدك إياها ضمن المجال المحدد.</p>
     </div>
     <div class="range-wrap">
-      <div class="range-value"><span id="blocksOut">$4</span> <small>USD</small></div>
-      <input id="blocksRange" type="range" min="3" max="5" step="0.5" value="4" aria-label="السعر بالدولار">
-      <div class="range-scale"><span>$3</span><span>$5</span></div>
+      <div class="range-value"><span id="blocksOut">100,000</span> <small>ليرة سورية</small></div>
+      <input id="blocksRange" type="range" min="50000" max="150000" step="5000" value="100000" aria-label="السعر بالليرة السورية">
+      <div class="range-scale"><span>50,000 ليرة</span><span>150,000 ليرة</span></div>
       <a id="blocksBtn" class="btn btn-wa btn-block" href="https://wa.me/963932400264" target="_blank" rel="noopener">اطلب مكتبة البلوكات</a>
     </div>
   </article>
@@ -598,12 +598,12 @@
   /* WhatsApp links with prefilled messages */
   $$('a[data-msg]').forEach(a => { a.href = WA + '?text=' + encodeURIComponent(a.dataset.msg); });
 
-  /* Revit blocks slider ($3 to $5) */
+  /* Revit blocks slider (50,000 to 150,000 SYP) */
   const range = $('#blocksRange'), out = $('#blocksOut'), blocksBtn = $('#blocksBtn');
   const syncBlocks = () => {
-    const v = String(+range.value);
-    out.textContent = '$' + v;
-    blocksBtn.href = WA + '?text=' + encodeURIComponent('مرحباً، بدي أشتري مكتبة بلوكات الريفت بمبلغ $' + v);
+    const v = (+range.value).toLocaleString('en-US');
+    out.textContent = v;
+    blocksBtn.href = WA + '?text=' + encodeURIComponent('مرحباً، أنا بدي الكورس بهذا السعر: ' + v + ' ليرة سورية');
   };
   range.addEventListener('input', syncBlocks);
   syncBlocks();
