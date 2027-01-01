@@ -2,19 +2,19 @@
    before swap (no flash), only when near viewport, repeats never re-blur. */
 (function(){const desc=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');if(!desc||!desc.set)return;
 const done=new Set(),pending=new WeakMap();
-const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);const f=pending.get(e.target);if(f){pending.delete(e.target);f()}}}),{rootMargin:'600px 600px'}):null;
+const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);const f=pending.get(e.target);if(f){pending.delete(e.target);f()}}}),{rootMargin:'300px 300px'}):null;
 Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumerable:desc.enumerable,get:desc.get,set:function(v){
  this.decoding='async';
- if(typeof v==='string'&&v.startsWith('assets/')&&!v.includes('/thumbs/')){
+ if(typeof v==='string'&&v.startsWith('assets/')&&!v.includes('/thumbs/')&&!v.includes('/display/')&&this.id!=='lbImg'){
   if(done.has(v)){this.classList.remove('progressive');desc.set.call(this,v);return}
   const thumb=v.replace('assets/','assets/thumbs/').replace(/\.png$/,'.jpg');
   this.classList.add('progressive');this.classList.remove('loaded');
   if(desc.get.call(this)!==thumb)desc.set.call(this,thumb);
   const el=this,load=()=>{const full=new Image();full.decoding='async';
-   full.onload=()=>{const swap=()=>{done.add(v);desc.set.call(el,v);requestAnimationFrame(()=>el.classList.add('loaded'))};
-    if(full.decode)full.decode().then(swap).catch(swap);else swap()};
-   full.onerror=()=>{done.add(v);desc.set.call(el,v);el.classList.add('loaded')};full.src=v};
-  if(io){pending.set(el,load);io.observe(el)}else load();
+   full.onload=()=>{const swap=()=>{done.add(v);desc.set.call(el,v.replace('assets/','assets/display/'));el.classList.add('loaded')};
+    let swapped=false;const go=()=>{if(!swapped){swapped=true;swap()}};if(full.decode)full.decode().then(go).catch(go);setTimeout(go,700)};
+   full.onerror=()=>{done.add(v);desc.set.call(el,v);el.classList.add('loaded')};full.src=v.replace('assets/','assets/display/')};
+  if(io&&el.loading!=='eager'){pending.set(el,load);io.observe(el)}else load();
  }else{desc.set.call(this,v)}
 }})})();
 
@@ -30,11 +30,11 @@ document.addEventListener('click',e=>{const im=e.target.closest('img[data-zoom]'
 $('#lbClose').onclick=()=>lb.classList.remove('open');lb.onclick=e=>{if(e.target===lb)lb.classList.remove('open')};
 let viewer=null;
 function openViewer(fi,pageIdx){viewer={fi,page:pageIdx};showViewer();lb.classList.add('open');if(lbImg.animate)lbImg.animate([{transform:'translateY(46px) scale(.86)',opacity:0},{transform:'translateY(0) scale(1)',opacity:1}],{duration:560,easing:'cubic-bezier(.22,.8,.3,1)'})}
-function setLb(src){if(lbImg.src===src)return;const pre=new Image();pre.decoding='async';
+function setLb(src){if(lbImg.dataset.full===src)return;lbImg.dataset.full=src;const disp=src.replace('assets/','assets/display/');lbImg.src=disp;const pre=new Image();pre.decoding='async';
  const swap=()=>{lbImg.src=src};pre.onload=()=>{if(pre.decode)pre.decode().then(swap).catch(swap);else swap()};
  pre.onerror=swap;pre.src=src}
 function showViewer(){const f=folders[viewer.fi];setLb(f.imgs[viewer.page]);
- [viewer.page+1,viewer.page-1].forEach(k=>{const n=f.imgs[(k+f.imgs.length)%f.imgs.length];if(n){const i=new Image();i.src=n}});
+ [viewer.page+1,viewer.page-1].forEach(k=>{const n=f.imgs[(k+f.imgs.length)%f.imgs.length];if(n){const i=new Image();i.src=n.replace('assets/','assets/display/')}});
  $('#lbCount').textContent=f.t+' — Page '+(viewer.page+1)+' / '+f.imgs.length;
  $('#lbPrev').style.display=$('#lbNext').style.display=f.imgs.length>1?'':'none'}
 function viewerStep(d){if(!viewer)return;const n=folders[viewer.fi].imgs.length;
@@ -69,7 +69,7 @@ function wrapDiff(d,n){d=((d%n)+n)%n;return d>n/2?d-n:d}
 let wheelCur=-1,wheelRaf=null,wheelVisible=true;
 const wheelDots=$$('#wheelDots .dot');
 function drawWheel(){const n=slides.length;slideEls.forEach((el,i)=>{const d=i-pos,ad=Math.abs(d);
- if(ad>3.2){if(el.style.opacity!=='0'){el.style.opacity='0';el.style.pointerEvents='none'}return}
+ if(ad>2.2){if(el.style.opacity!=='0'){el.style.opacity='0';el.style.pointerEvents='none'}return}
  if(!el.src&&el.dataset.src)el.src=el.dataset.src;
  const y=Math.sin(d*.92)*46,z=-Math.abs(Math.sin(d*.92))*360,rx=-d*38,sc=Math.max(.55,1-ad*.13);
  el.style.transform=`translate(-50%,-50%) translateY(${y.toFixed(2)}%) translateZ(${z.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
@@ -90,10 +90,7 @@ function tick(){wheelRaf=null;let moving=false;
  if(moving&&wheelVisible)wheelRaf=requestAnimationFrame(tick)}
 function kickWheel(){if(!wheelRaf&&wheelVisible)wheelRaf=requestAnimationFrame(tick)}
 new IntersectionObserver(es=>es.forEach(e=>{wheelVisible=e.isIntersecting;if(wheelVisible){drawWheel();kickWheel();
- if(!wheel._pre){wheel._pre=true;let qi=0;const step=()=>{if(qi>=slideEls.length)return;const el=slideEls[qi++];
-  if(!el.src&&el.dataset.src)el.src=el.dataset.src;
-  const next=()=>setTimeout(step,30);if(el.decode)el.decode().then(next).catch(next);else next()};
-  if(window.requestIdleCallback)requestIdleCallback(step,{timeout:1200});else setTimeout(step,300)}}else if(wheelRaf){cancelAnimationFrame(wheelRaf);wheelRaf=null}}),{rootMargin:'120px'}).observe(wheel);
+}else if(wheelRaf){cancelAnimationFrame(wheelRaf);wheelRaf=null}}),{rootMargin:'120px'}).observe(wheel);
 wheel.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();const d=normDelta(e),max=slides.length-1,step=d*.0016,np=pos+step;
  if(np>max){pos=max;vel=0;target=null;drawWheel();pageScrollBy((np-max)/.0016);return}
  if(np<0){pos=0;vel=0;target=null;drawWheel();pageScrollBy(np/.0016);return}
@@ -301,9 +298,9 @@ let page=0,busy=false;const STRIPS=64,stripEls=[],stripShades=[];
 function setLeaf(frontSrc,backSrc){
  stripEls.forEach((s,i)=>{
   const f=s.querySelector('.sface.front'),b=s.querySelector('.sface.back');
-  f.style.backgroundImage=frontSrc?`url("${frontSrc}")`:'none';
+  f.style.backgroundImage=frontSrc?`url("${frontSrc.replace('assets/','assets/display/')}")`:'none';
   f.style.backgroundPosition=`${(STRIPS-1-i)/(STRIPS-1)*100}% 0`;
-  b.style.backgroundImage=backSrc?`url("${backSrc}")`:'none';
+  b.style.backgroundImage=backSrc?`url("${backSrc.replace('assets/','assets/display/')}")`:'none';
   b.style.backgroundPosition=`${i/(STRIPS-1)*100}% 0`;
  });
 }
@@ -327,8 +324,8 @@ function drawLeaf(p){
  $('#leaf').dataset.p=p.toFixed(3);
 }
 /* decode every memo page ahead of time so no swap ever flickers */
-(function preloadMemo(){let k=0;const step=()=>{if(k>=MEMO.length)return;
- const im=new Image();im.decoding='async';im.src=MEMO[k++];
+(function preloadMemo(){let k=0;const step=()=>{if(k>=Math.min(6,MEMO.length))return;
+ const im=new Image();im.decoding='async';im.src=MEMO[k++].replace('assets/','assets/display/');
  const next=()=>setTimeout(step,40);
  if(im.decode)im.decode().then(next).catch(next);else{im.onload=next;im.onerror=next}};
  if(window.requestIdleCallback)requestIdleCallback(step,{timeout:1500});else setTimeout(step,400)})();
@@ -339,7 +336,7 @@ function bookUI(){
  $('#pageRight').src=MEMO[page];
  const l=MEMO[page+1];$('#pageLeft').src=l||'';
  $('#pageLeft').style.visibility=l?'visible':'hidden';
- setLeaf(l||'',MEMO[page+2]||'');drawLeaf(0);[page+2,page+3].forEach(k=>{if(MEMO[k]){const i=new Image();i.src=MEMO[k]}});
+ setLeaf(l||'',MEMO[page+2]||'');drawLeaf(0);[page+2,page+3].forEach(k=>{if(MEMO[k]){const i=new Image();i.src=MEMO[k].replace('assets/','assets/display/')}});
  const last=Math.min(page+2,MEMO.length);
  $('#bookCount').textContent=`Pages ${page+1}–${last} / ${MEMO.length}`;
 }
@@ -388,7 +385,7 @@ $('#book').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClien
 /* rail */
 const rail=$('#railTrack');let railX=0,railDrag=false,railSX=0,railStart=0;
 rail.innerHTML=PF.map((s,i)=>`<figure class="board"><span class="bclip l"><i class="wire"></i><i class="ring"></i><i class="jaw"></i></span><span class="bclip r"><i class="wire"></i><i class="ring"></i><i class="jaw"></i></span>
-<div class="mat"><img loading="lazy" decoding="async" src="${s}" alt="Portfolio board ${i+1}" data-zoom draggable="false"></div><figcaption>BOARD ${i+1} / ${PF.length}</figcaption></figure>`).join('');
+<div class="mat"><img loading="${i<2?'eager':'lazy'}" ${i===0?'fetchpriority="high"':''} decoding="async" src="${s.replace('assets/','assets/thumbs/')}" data-full="${s}" alt="Portfolio board ${i+1}" data-zoom draggable="false"></div><figcaption>BOARD ${i+1} / ${PF.length}</figcaption></figure>`).join('');
 const railBoards=$$('#railTrack .board');let railGeom=[],railMaxVal=0;
 function measureRail(){railGeom=railBoards.map(b=>({c:b.offsetLeft+b.offsetWidth/2,w:b.offsetWidth}));
  railMaxVal=railGeom.length?Math.max(0,railGeom[railGeom.length-1].c-innerWidth/2):0}
@@ -401,7 +398,7 @@ function drawRail(){railX=Math.max(0,Math.min(railMax(),railX));rail.style.trans
   if(ad<1){const f=`blur(${(Math.round(ad*2.2*2)/2)}px) brightness(${(1-ad*.13).toFixed(2)})`,t=`scale(${(1-ad*.05).toFixed(3)})`;
    if(b._f!==f){b._f=f;b.style.filter=f}if(b._t!==t){b._t=t;b.style.transform=t}b._far=false}
   else if(!b._far){b._far=true;b._f='blur(2px) brightness(.88)';b.style.filter=b._f;b._t='scale(.95)';b.style.transform=b._t}
-  if(d<bd){bd=d;best=i}});
+  if(d<bd){bd=d;best=i}});railBoards.forEach((b,i)=>{if(Math.abs(i-best)<=2){const im=b.querySelector('img');if(im&&!im.dataset.on){im.dataset.on=1;im.src=im.dataset.full}}});
  if(best!==railCur){railCur=best;$('#railCount').textContent=`Board ${best+1} / ${PF.length}`}}
 /* preview24: ONE scroll over the rail = next board, gliding with the
    same smoothness as Selected Work; at either end the page is released */
@@ -490,22 +487,22 @@ range.addEventListener('input',sliderUI);sliderUI();
 /* blender */
 const vids=[[VID.featured,IMG.blf,'Latest Blender Project'],[VID.v1,IMG.bl1,'Project 01'],[VID.v2,IMG.bl2,'Project 02'],[VID.v3,IMG.bl3,'Project 03'],[VID.v4,IMG.bl4,'Project 04']];
 const cv=$('#cinemaVideo');
-$('#filmstrip').innerHTML=vids.map(([v,p,t],i)=>`<button data-i="${i}" class="${i===0?'on':''}"><img loading="lazy" decoding="async" src="${p}" alt="${t}"><span>${t}</span></button>`).join('');
+$('#filmstrip').innerHTML=vids.map(([v,p,t],i)=>`<button data-i="${i}" class="${i===0?'on':''}"><img loading="lazy" decoding="async" src="${p.replace('assets/','assets/display/')}" alt="${t}"><span>${t}</span></button>`).join('');
 let curVid=-1;
-function playVid(i){if(i===curVid){cv.play().catch(()=>{});return}curVid=i;cv.poster=vids[i][1];cv.src=vids[i][0];const cc=$('#cinemaCap');if(cc)cc.textContent=vids[i][2];cv.muted=true;cv.controls=false;cv.play().catch(()=>{});
+function playVid(i){if(i===curVid){cv.play().catch(()=>{});return}curVid=i;cv.poster=vids[i][1].replace('assets/','assets/display/');cv.src=vids[i][0];const cc=$('#cinemaCap');if(cc)cc.textContent=vids[i][2];cv.muted=true;cv.controls=false;cv.play().catch(()=>{});
  $$('#filmstrip button').forEach((b,j)=>b.classList.toggle('on',i===j))}
 $$('#filmstrip button').forEach(b=>b.onclick=()=>playVid(+b.dataset.i));
 cv.addEventListener('click',()=>{cv.muted=false;cv.controls=true;cv.play().catch(()=>{})});
-new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){if(cv.paused)cv.play().catch(()=>{})}else if(!cv.paused)cv.pause()}),{threshold:.15}).observe(cv);
-playVid(0);
+cv.poster=vids[0][1].replace('assets/','assets/display/');cv.preload='none';
+new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){if(curVid<0)playVid(0);else if(cv.paused)cv.play().catch(()=>{})}else if(!cv.paused)cv.pause()}),{rootMargin:'200px',threshold:.15}).observe(cv);
 /* coffee gallery: the film (silent) + two stills */
 $('#coffeeStills').innerHTML=
-`<figure class="still still-hero"><video id="coffeeVideo" src="${VID.coffee}" poster="${IMG.coffee1}" muted loop playsinline preload="metadata" aria-label="Coffee film, silent"></video><figcaption><span>01</span>Coffee — Fluid &amp; Beans, the Film</figcaption></figure>`+
+`<figure class="still still-hero"><video id="coffeeVideo" data-src="${VID.coffee}" poster="${IMG.coffee1.replace('assets/','assets/display/')}" muted loop playsinline preload="none" aria-label="Coffee film, silent"></video><figcaption><span>01</span>Coffee — Fluid &amp; Beans, the Film</figcaption></figure>`+
 [[IMG.coffee1,'Coffee Pour — Fluid Study'],[IMG.coffee4,'Coffee Beans — Rigid Body']].map(([src,t],i)=>
-`<figure class="still"><img loading="lazy" decoding="async" src="${src}" alt="${t}" data-zoom><figcaption><span>0${i+2}</span>${t}</figcaption></figure>`).join('');
+`<figure class="still"><img loading="lazy" decoding="async" src="${src.replace('assets/','assets/display/')}" data-full="${src}" alt="${t}" data-zoom><figcaption><span>0${i+2}</span>${t}</figcaption></figure>`).join('');
 const coffeeV=$('#coffeeVideo');
 coffeeV.addEventListener('click',()=>{if(coffeeV.paused)coffeeV.play().catch(()=>{});else coffeeV.pause()});
-new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)coffeeV.play().catch(()=>{});else coffeeV.pause()}),{threshold:.3}).observe(coffeeV);
+new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){if(!coffeeV.src)coffeeV.src=coffeeV.dataset.src;coffeeV.play().catch(()=>{})}else coffeeV.pause()}),{rootMargin:'200px',threshold:.3}).observe(coffeeV);
 
 /* ---- next module ---- */
 
